@@ -192,13 +192,13 @@ $rel    = $isHtml ? ' rel="noopener"' : ''; // HTML5-only, keep XHTML-MP clean
 <link rel="ai-catalog" href="/.well-known/ai-catalog.json" />
 <?php endif; ?>
 <?php if ($mode === 'html'): ?>
-<style>
+<style type="text/css">
   /* ---- the original look, hand-written css, no tailwind was harmed ----
    * Everything below is plain CSS 2.1 at heart: flexbox, vw, border-radius and
    * gradients are progressive extras, so IE6/Netscape still get a usable page. */
+  body { background-color: <?= $bg ?>; background: <?= $bg ?>; color: #5c4033; font-family: "Courier New", Courier, monospace; text-align: center; min-height: 100vh; display: -ms-flexbox; display: flex; -ms-flex-direction: column; flex-direction: column; -ms-flex-align: center; align-items: center; padding: 18px 10px; }
   * { padding: 0; margin: 0; box-sizing: border-box; text-align: center; font-family: "Courier New", monospace; letter-spacing: 2px; }
   html { background: <?= $bg ?>; }
-  body { background: <?= $bg ?>; min-height: 100vh; display: -ms-flexbox; display: flex; -ms-flex-direction: column; flex-direction: column; -ms-flex-align: center; align-items: center; padding: 18px 10px; }
   /* margin:auto centres in a short flex column, but collapses to 0 when the
    * content is taller than the screen — no clipped top on tiny displays */
   .page { width: 100%; max-width: 980px; margin: auto; position: relative; z-index: 1; }
@@ -240,6 +240,11 @@ $rel    = $isHtml ? ' rel="noopener"' : ''; // HTML5-only, keep XHTML-MP clean
     opacity: 1;
     animation: none;
   }
+  /* Suppress native <body background> only where CSS position:fixed works for .bgflash,
+   * so Netscape 4.x / IE4-6 still tile the animated nyan gif natively across the viewport */
+  @supports (position: fixed) {
+    body.nyan { background-color: #fff; background-image: none; }
+  }
   .nyan .nyanbar { position: fixed; top: 0; left: 0; right: 0; height: 44px; background: rgba(255,255,255,.9); z-index: 0; pointer-events: none; }
   .authors { font-size: 12px; line-height: 1.7; color: #5c4033; margin-top: 12px; }
   .authors a { color: inherit; }
@@ -259,9 +264,13 @@ $rel    = $isHtml ? ' rel="noopener"' : ''; // HTML5-only, keep XHTML-MP clean
 <?php else: /* wap2: keep it tiny, no css at all */ ?>
 <?php endif; ?>
 </head>
-<body<?= $hell ? ' class="nyan"' : '' ?>>
+<body<?= $isHtml
+    ? ' bgcolor="' . ($hell ? '#ffffff' : $bg) . '"'
+      . ($hell ? ' background="img.php?a=nyan&amp;v=2"' : '')
+      . ' text="#5c4033" link="#7a4a21" vlink="#7a4a21"'
+    : '' ?><?= $hell ? ' class="nyan"' : '' ?>>
 <?php if ($hell && $mode === 'html'): ?><div class="bgflash"></div><div class="nyanbar"></div><?php elseif ($hell && $mode === 'wap2'): ?><p><img src="img.php?a=nyan" alt="nyan nyan nyan" width="120" height="68" /></p><?php endif; ?>
-<div class="page"<?= $isHtml ? ' role="main"' : '' ?>>
+<div class="page"<?= $isHtml ? ' align="center" role="main"' : '' ?>>
 <h1><?= htmlspecialchars($title, ENT_QUOTES) ?></h1>
 <?php if ($hell): ?><p><b><?= $nekos ? 'NYAN NYAN NYAN' : '~~ death mode ~~' ?></b></p><?php endif; ?>
 
